@@ -221,4 +221,12 @@ This platform is an analytical and educational project. Its forecasts, risk clas
 
 ## Author
 
+**James Afful**
+
+Full-Stack Developer | DevOps & Cloud Engineer | AI Automation Engineer | Data Scientist & Analytics | Economist & Financial Analyst
+
+- **GitHub:** [jamesafful25](https://github.com/jamesafful25)
+- **Portfolio:** [jamesafful25.github.io/james-afful-portfolio](https://jamesafful25.github.io/james-afful-portfolio/)
+- **Email:** james.afful47@gmail.com
+
 Developed as a Ghana-focused macroeconomic data engineering, analytics and economic intelligence project.
