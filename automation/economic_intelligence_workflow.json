@@ -1,0 +1,477 @@
+{
+  "name": "Economic Intelligence",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ab53a689-33d3-4e98-961b-1bea16f9a7a9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -256,
+        -16
+      ],
+      "id": "acaadd3a-5ead-4e76-8dea-a7d40a7a214d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d6b28a26-fa0a-425b-ab1e-54401f7f29cb",
+              "name": "error_message",
+              "value": "={{ JSON.stringify($json) }}",
+              "type": "string"
+            },
+            {
+              "id": "54b12f82-b03b-49ba-ac18-39e026ada268",
+              "name": "workflow_status",
+              "value": "Failed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "806a053a-68e0-44e6-82f4-f045a34f5525",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/data-ingestion/fred/batch",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"indicator_ids\": [22, 23, 24, 25, 26, 27],\n  \"source_id\": 5,\n  \"country_code\": \"USA\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        384,
+        -128
+      ],
+      "id": "c7cf8cda-dfd9-4af0-8fda-2c0221d34f97",
+      "name": "FRED Data Ingestion",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/data-ingestion/imf/batch",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"indicator_ids\": [15, 17, 18, 19, 20, 21],\n  \"source_id\": 4,\n  \"country_code\": \"GHA\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        160,
+        -160
+      ],
+      "id": "ae1ce47f-c34b-48a0-a268-b428f058b75b",
+      "name": "IMF Data Ingestion",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/data-ingestion/world-bank/batch",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"indicator_ids\": [1, 5, 6, 9, 10, 11, 12, 13, 14],\n  \"source_id\": 1,\n  \"country_code\": \"GHA\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ab3622ba-576a-4201-88f7-f2f67debfc1d",
+      "name": "WB  Data Ingestion",
+      "alwaysOutputData": false,
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/data-ingestion/statsgh",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"source_id\": 6,\n  \"country_code\": \"GHA\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        144
+      ],
+      "id": "2d5343a7-0e1b-4f12-93f3-0eef8459b8c6",
+      "name": "StatsGH Data Ingestion",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        608,
+        -48
+      ],
+      "id": "b1be786d-dc3e-4bc2-87b2-594b2af9a736",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/analysis/run",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        624,
+        -288
+      ],
+      "id": "94518be1-5146-4e26-b671-5fcf63786c6d",
+      "name": "Run Economic Analysis"
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.error_message || 'One or more data ingestion sources failed.' }}"
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        624,
+        144
+      ],
+      "id": "1c491110-9a68-47f7-af43-ce10c969e0af",
+      "name": "Stop Workflow on Ingestion Failure"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ingestionResults = $input.all();\n\nreturn [\n  {\n    json: {\n      ingestion_completed: true,\n      source_count: ingestionResults.length,\n      source_results: ingestionResults.map(item => item.json)\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        32
+      ],
+      "id": "6e7d2e2d-ab32-4425-a62c-1a581a8078f1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/v1/reports/generate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        784,
+        -208
+      ],
+      "id": "4a653a3f-2064-4672-aa3e-781b5631e5a2",
+      "name": "Generate Economic Intelligence Report"
+    },
+    {
+      "parameters": {
+        "sendTo": "james.afful47@gmail.com",
+        "subject": "Ghana Economic Intelligence Report – Daily Update",
+        "message": "<h2>Ghana Economic Intelligence Report</h2>  <p>Your latest Ghana Economic Intelligence Report has been generated successfully.</p>  <p>The report includes:</p> <ul>   <li>GDP growth forecast</li>   <li>Inflation forecast</li>   <li>Exchange rate depreciation forecast</li>   <li>Economic risk analysis</li>   <li>Economic anomaly analysis</li> </ul>  <p>Please find the attached PDF report for the full analysis.</p>  <p><strong>Note:</strong> Forecasts are experimental benchmarks, not official projections.</p>  <p>Regards,<br>Ghana Economic Intelligence System</p>",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          },
+          "senderName": "Ghana Economic Intelligence System"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1136,
+        -208
+      ],
+      "id": "fdf0351f-ca6b-4623-ae7e-7fc68846d1c9",
+      "name": "Send a message",
+      "webhookId": "a3950b88-c0ed-4c09-a43c-fe67f027f3d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xDgER74O5bhfzVPt",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8000/api/v1/reports/download",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        -208
+      ],
+      "id": "54642ff8-578f-4f26-abd5-826ec7dd0129",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "WB  Data Ingestion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IMF Data Ingestion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "FRED Data Ingestion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "StatsGH Data Ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "WB  Data Ingestion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IMF Data Ingestion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "FRED Data Ingestion",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "StatsGH Data Ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Stop Workflow on Ingestion Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IMF Data Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WB  Data Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FRED Data Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "StatsGH Data Ingestion": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Economic Analysis": {
+      "main": [
+        [
+          {
+            "node": "Generate Economic Intelligence Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Run Economic Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Economic Intelligence Report": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Accra",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "fb5ed937-933b-4a32-bfd6-a8fbe0f6b9a9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d199378f261572f615ce17ba7f421405b9c14215f7af9f9f47a31a99ef5400ca"
+  },
+  "nodeGroups": [],
+  "id": "vJUa2y8NtwYFsumF",
+  "tags": []
+}

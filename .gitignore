@@ -1,0 +1,63 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node.js
+node_modules/
+frontend/dist/
+frontend/build/
+
+# Generated reports
+reports/generated/*
+!reports/generated/.gitkeep
+
+# Machine learning artefacts
+ml/artifacts/
+ml/experiments/
+
+# Logs
+*.log
+logs/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Exclude intermediate ML outputs and backups
+ml/outputs/*
+
+# Include final analytical assessments and reports
+!ml/outputs/anomaly_detection_final_assessment.md
+!ml/outputs/economic_risk_assessment.md
+!ml/outputs/exchange_rate_forecasting_final_assessment.md
+!ml/outputs/gdp_forecasting_final_assessment.md
+!ml/outputs/inflation_forecasting_final_assessment.md
+!ml/outputs/ghana_economic_intelligence_report.md
+!ml/outputs/ghana_economic_intelligence_report.pdf
+
+# Local database modification test scripts
+backend/test_database_delete.py
+backend/test_database_update.py
